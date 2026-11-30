@@ -1079,6 +1079,7 @@ src_prepare() {
   eapply "${FILESDIR}/7.2.10-fair-switching-to-weight.patch"
   eapply "${FILESDIR}/7.2.10-mglru-protected-aging.patch"
   eapply "${FILESDIR}/7.2.10-reflex-default-gov.patch"
+  eapply "${FILESDIR}/7.2.10-defrag-memalloc-fallback.patch"
 
 
 

@@ -1,0 +1,39 @@
+From d6e462574d09abaa566aca0b9f966227bc4704b6 Mon Sep 17 00:00:00 2001
+From: NikoMalik <NikoMalik@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 13:11:46 +0300
+Subject: [PATCH] mm/page_alloc: let PF_MEMALLOC fall back under defrag_mode
+
+the reclaimer cannot reclaim to keep ALLOC_NOFRAGMENT,it went to nopage before the fallback at the end of the slowpath,so kswapd failed order 0 swap cluster allocs with 2gb free when every free pageblock was movable
+---
+ mm/page_alloc.c | 14 ++++++++++++--
+ 1 file changed, 12 insertions(+), 2 deletions(-)
+
+diff --git a/mm/page_alloc.c b/mm/page_alloc.c
+index 2f632bbc2382..01af0074b838 100644
+--- a/mm/page_alloc.c
++++ b/mm/page_alloc.c
+@@ -4952,9 +4952,19 @@ __alloc_pages_slowpath(gfp_t gfp_mask, unsigned int order,
+ 		goto nopage;
+ 	}
+ 
+-	/* Avoid recursion of direct reclaim */
+-	if (current->flags & PF_MEMALLOC)
++	/*
++	 * Avoid recursion of direct reclaim.  The reclaimer itself cannot
++	 * reclaim to keep defrag_mode's ALLOC_NOFRAGMENT, so let it fall back
++	 * like the end of the slowpath does instead of failing with free
++	 * memory left, kswapd's swap cluster tables come through here
++	 */
++	if (current->flags & PF_MEMALLOC) {
++		if (defrag_mode && (alloc_flags & ALLOC_NOFRAGMENT)) {
++			alloc_flags &= ~ALLOC_NOFRAGMENT;
++			goto retry;
++		}
+ 		goto nopage;
++	}
+ 
+ 	/* If allocation has taken excessively long, warn about it */
+ 	check_alloc_stall_warn(gfp_mask, ac->nodemask, order, alloc_start_time);
+-- 
+2.56.1
+
