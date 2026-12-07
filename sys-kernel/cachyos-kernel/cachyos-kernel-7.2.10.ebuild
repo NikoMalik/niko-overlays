@@ -727,9 +727,9 @@ cachy_use_config() {
 
 	# desktop stops zeroing every page and kmalloc object on allocation,user pages are still zeroed via __GFP_ZERO
 	# nvidia then needs NVreg_InitializeSystemMemoryAllocations=1 (the default) or its own buffers keep old data
-	if ! use server; then
-		kconf unset INIT_ON_ALLOC_DEFAULT_ON
-	fi
+	# if ! use server; then
+	# 	kconf unset INIT_ON_ALLOC_DEFAULT_ON
+	# fi
 
   kconf set EXPERT
 	kconf set SCHED_CLUSTER
