@@ -3,7 +3,7 @@
 
 EAPI=8
 
-ZIG_SLOT="0.17.1"
+ZIG_SLOT="0.17"
 ZIG_NEEDS_LLVM=1
 inherit zig
 
